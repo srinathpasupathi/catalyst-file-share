@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Download a file</title>
+  <style>
+    :root { color-scheme: light dark; --line: #8a8f98; --accent: #1f5fbf; --bad: #b3261e; }
+    @media (prefers-color-scheme: dark) { :root { --accent: #8ab4f8; --bad: #f2b8b5; } }
+    * { box-sizing: border-box; }
+    body { font: 1rem/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 34rem; padding: 1.5rem 1rem; }
+    h1 { font-size: 1.5rem; }
+    label { display: block; font-weight: 600; margin-top: 1rem; }
+    input, select, button { font: inherit; margin-top: .25rem; padding: .6rem; width: 100%; }
+    input, select { border: 1px solid var(--line); border-radius: .4rem; }
+    button { background: var(--accent); border: 0; border-radius: .4rem; color: Canvas; cursor: pointer; font-weight: 600; margin-top: 1.25rem; }
+    button:disabled { opacity: .6; cursor: default; }
+    button.plain { background: none; border: 1px solid var(--line); color: inherit; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .hint { font-size: .9rem; margin: .25rem 0 0; }
+    .name { overflow-wrap: anywhere; font-weight: 600; }
+    .bad { color: var(--bad); }
+    [hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Download a file</h1>
+    <form id="form" hidden>
+      <p id="about"></p>
+      <div id="password-row" hidden>
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="off" maxlength="200">
+      </div>
+      <button id="get">Download</button>
+    </form>
+    <p id="status" role="status">Looking up the link</p>
+  </main>
+  <script>
+    'use strict';
+    const base = location.pathname.replace(/\/+d\/*$/, '');
+    // The token is after the #, so browsers do not send it when they open the page.
+    let token = location.hash.slice(1);
+    const el = (id) => document.getElementById(id);
+
+    function status(text, bad) {
+      el('status').textContent = text;
+      el('status').className = bad ? 'bad' : '';
+    }
+
+    async function api(path, body) {
+      const res = await fetch(base + path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const answer = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(answer.message || 'The server answered with ' + res.status);
+      return answer;
+    }
+
+    function readableSize(bytes) {
+      if (bytes < 1024) return bytes + ' bytes';
+      const mb = bytes / 1024 / 1024;
+      return mb < 1 ? Math.ceil(bytes / 1024) + ' KB' : mb.toFixed(1) + ' MB';
+    }
+
+    async function show() {
+      el('form').hidden = true;
+      try {
+        const info = await api('/api/info', { token });
+        const until = 'Available until ' + new Date(info.expiresAt).toLocaleString() + '.';
+        el('about').textContent = '';
+        if (info.needsPassword) {
+          el('about').textContent = 'This file needs a password. ' + until;
+        } else {
+          const name = document.createElement('span');
+          name.className = 'name';
+          name.textContent = info.name;
+          el('about').append(name, ' (' + readableSize(info.size) + '). ' + until);
+        }
+        el('password-row').hidden = !info.needsPassword;
+        el('password').required = info.needsPassword;
+        el('form').hidden = false;
+        status('');
+      } catch (err) {
+        status(err.message, true);
+      }
+    }
+
+    el('form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      el('get').disabled = true;
+      try {
+        status('Preparing the download');
+        const file = await api('/api/download', { token, password: el('password').value });
+        location.assign(file.url);
+        status('The download has started. Each click on Download counts towards the limit.');
+      } catch (err) {
+        status(err.message, true);
+      } finally {
+        el('get').disabled = false;
+      }
+    });
+
+    addEventListener('hashchange', () => { token = location.hash.slice(1); show(); });
+    show();
+  </script>
+</body>
+</html>

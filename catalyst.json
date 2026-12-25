@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "targets": ["file_share"],
+    "ignore": [],
+    "source": "functions"
+  }
+}

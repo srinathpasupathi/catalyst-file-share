@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Share a file</title>
+  <style>
+    :root { color-scheme: light dark; --line: #8a8f98; --accent: #1f5fbf; --bad: #b3261e; }
+    @media (prefers-color-scheme: dark) { :root { --accent: #8ab4f8; --bad: #f2b8b5; } }
+    * { box-sizing: border-box; }
+    body { font: 1rem/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 34rem; padding: 1.5rem 1rem; }
+    h1 { font-size: 1.5rem; }
+    label { display: block; font-weight: 600; margin-top: 1rem; }
+    input, select, button { font: inherit; margin-top: .25rem; padding: .6rem; width: 100%; }
+    input, select { border: 1px solid var(--line); border-radius: .4rem; }
+    button { background: var(--accent); border: 0; border-radius: .4rem; color: Canvas; cursor: pointer; font-weight: 600; margin-top: 1.25rem; }
+    button:disabled { opacity: .6; cursor: default; }
+    button.plain { background: none; border: 1px solid var(--line); color: inherit; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .hint { font-size: .9rem; margin: .25rem 0 0; }
+    .name { overflow-wrap: anywhere; font-weight: 600; }
+    .bad { color: var(--bad); }
+    [hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Share a file</h1>
+    <form id="form">
+      <label for="key">Upload key</label>
+      <input id="key" type="password" autocomplete="current-password" required>
+
+      <label for="file">File</label>
+      <input id="file" type="file" required>
+
+      <label for="hours">Link works for</label>
+      <select id="hours">
+        <option value="1">1 hour</option>
+        <option value="24" selected>1 day</option>
+        <option value="168">7 days</option>
+        <option value="720">30 days</option>
+      </select>
+
+      <label for="downloads">Download limit</label>
+      <input id="downloads" type="number" min="1" max="1000" value="10" required>
+
+      <label for="password">Password (optional)</label>
+      <input id="password" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" minlength="8" maxlength="200" aria-describedby="password-hint">
+      <p class="hint" id="password-hint">At least 8 characters. Send it separately from the link.</p>
+
+      <button id="send">Upload and create link</button>
+    </form>
+    <p id="status" role="status"></p>
+    <section id="done" hidden>
+      <label for="link">Link</label>
+      <input id="link" readonly>
+      <button id="copy" type="button">Copy link</button>
+      <button id="revoke" type="button" class="plain">Withdraw this link</button>
+      <p class="hint">Share ID: <span id="share-id" class="name"></span></p>
+    </section>
+  </main>
+  <script>
+    'use strict';
+    const base = location.pathname.replace(/\/+$/, '');
+    const el = (id) => document.getElementById(id);
+
+    function status(text, bad) {
+      el('status').textContent = text;
+      el('status').className = bad ? 'bad' : '';
+    }
+
+    async function api(path, body) {
+      const res = await fetch(base + path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-upload-key': el('key').value },
+        body: JSON.stringify(body || {}),
+      });
+      const answer = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(answer.message || 'The server answered with ' + res.status);
+      return answer;
+    }
+
+    // XMLHttpRequest, because fetch does not report upload progress.
+    function putFile(url, type, file) {
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('PUT', url);
+        xhr.setRequestHeader('Content-Type', type);
+        xhr.upload.onprogress = (e) => { if (e.lengthComputable) status('Uploading: ' + Math.round((e.loaded / e.total) * 100) + '%'); };
+        xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error('Storage refused the file (' + xhr.status + ')')));
+        xhr.onerror = () => reject(new Error('The upload failed. If this always happens, add this site to the CORS settings of the bucket.'));
+        xhr.send(file);
+      });
+    }
+
+    el('form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const file = el('file').files[0];
+      el('send').disabled = true;
+      el('done').hidden = true;
+      try {
+        status('Preparing');
+        const share = await api('/api/shares', {
+          name: file.name,
+          size: file.size,
+          expiresInHours: Number(el('hours').value),
+          maxDownloads: Number(el('downloads').value),
+          password: el('password').value,
+        });
+        await putFile(share.uploadUrl, share.uploadType, file);
+        status('Checking');
+        await api('/api/shares/' + share.id + '/complete');
+        el('link').value = location.origin + base + '/' + share.link;
+        el('share-id').textContent = share.id;
+        el('revoke').disabled = false;
+        el('done').hidden = false;
+        status('Ready. Copy the link now, it is not shown again.');
+        el('link').focus();
+        el('link').select();
+      } catch (err) {
+        status(err.message, true);
+      } finally {
+        el('send').disabled = false;
+      }
+    });
+
+    el('copy').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(el('link').value);
+        status('Copied');
+      } catch {
+        el('link').select();
+        status('Press Ctrl+C or Cmd+C to copy');
+      }
+    });
+
+    el('revoke').addEventListener('click', async () => {
+      el('revoke').disabled = true;
+      try {
+        await api('/api/shares/' + el('share-id').textContent + '/revoke');
+        el('done').hidden = true;
+        status('The link was withdrawn');
+      } catch (err) {
+        el('revoke').disabled = false;
+        status(err.message, true);
+      }
+    });
+  </script>
+</body>
+</html>

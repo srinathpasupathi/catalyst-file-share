@@ -1,0 +1,13 @@
+{
+  "name": "catalyst-file-share",
+  "version": "1.0.0",
+  "private": true,
+  "description": "File sharing by link on Catalyst by Zoho",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "setup": "npm ci --prefix functions/file_share",
+    "dev": "node dev/server.js",
+    "test": "node --test test/*.test.js"
+  }
+}

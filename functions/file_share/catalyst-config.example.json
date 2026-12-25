@@ -1,0 +1,16 @@
+{
+  "deployment": {
+    "name": "file_share",
+    "stack": "node24",
+    "type": "advancedio",
+    "env_variables": {
+      "UPLOAD_KEY": "replace-me",
+      "BUCKET": "replace-me",
+      "MAX_UPLOAD_MB": "25",
+      "ALLOWED_EXTENSIONS": "pdf,png,jpg,jpeg,gif,webp,txt,csv,zip,docx,xlsx,pptx,mp3,mp4"
+    }
+  },
+  "execution": {
+    "main": "index.js"
+  }
+}
