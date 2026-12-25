@@ -219,6 +219,10 @@ Refused requests are counted too, so `downloads_used` can be higher than the lim
 
 If you need folders, previews, teams or an access log, use a finished product such as Zoho WorkDrive. If a file must never be downloaded more than the limit says, not even within 60 seconds, a signed URL is the wrong tool: send the file through a function and count there.
 
+## Limits
+
+Limits of Catalyst itself that this repo mentions are defaults or what one test project showed, not fixed ceilings. Catalyst support can raise soft limits on request: write to support@zohocatalyst.com with your project, the limit and the number you need. See [Catalyst limits and how to raise them](https://github.com/srinathpasupathi/catalyst-examples/blob/main/limits.md).
+
 ## Related examples
 
 - [catalyst-invoice-pdf-api](https://github.com/srinathpasupathi/catalyst-invoice-pdf-api): turn JSON into a stored PDF with an expiring link

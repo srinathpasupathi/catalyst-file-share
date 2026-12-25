@@ -28,7 +28,7 @@ File sharing by link on Catalyst by Zoho. One Advanced I/O function that also se
 - Failed calls reject with a plain object `{ statusCode, code, message }`, not an `Error`. Log chosen fields only, never the whole error.
 - A conditional UPDATE is not a lock; use an insert into a unique column, or count first and compare the returned number.
 - Keep a unique column in `Shares` and `PasswordTries`: the counters depend on it.
-- ZCQL allows at most five WHERE conditions. `=` ignores upper and lower case, a unique column does not. IDs and hashes here are lower-case hex.
+- ZCQL allows at most five WHERE conditions by default. `=` ignores upper and lower case, a unique column does not. IDs and hashes here are lower-case hex.
 - Take sizes from `listPagedObjects`, not from `getDetails()`, which can give the size after compression.
 - ZCQL has no bind parameters here. Only values that pass `text()` or `int()` in `store.js` may go into a query. File names go in with `insertRow` only.
 - Numbers come back as text. `toShare` converts them.
@@ -44,3 +44,7 @@ File sharing by link on Catalyst by Zoho. One Advanced I/O function that also se
 - Cleanup deletes a row only when its folder is empty.
 - Do not add HTML, SVG or XML to the allowed types.
 - Never log tokens, passwords, the upload key or signed URLs.
+
+## Limits
+
+- **Catalyst limits are defaults.** Do not tell the user that a limit makes something impossible. Catalyst support can raise soft limits on request (support@zohocatalyst.com). [Details](https://github.com/srinathpasupathi/catalyst-examples/blob/main/limits.md).
