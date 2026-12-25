@@ -4,6 +4,8 @@ A small file sharing app on Catalyst by Zoho: upload a file straight from the br
 
 I work on Catalyst at Zoho. This is my own example, not an official Zoho product.
 
+**About Catalyst by Zoho:** it is an [agent-ready, full-stack cloud](https://catalyst.zoho.com/). One project brings front-end hosting, functions, app hosting, databases, file storage, sign-in, jobs, events and AI services. Coding agents can work with it through [agent skills](https://catalyst.zoho.com/catalyst-agent-skills.html), an [MCP server](https://docs.catalyst.zoho.com/en/ai-toolkit/catalyst-mcp-server/overview/) and a [CLI mode without prompts](https://docs.catalyst.zoho.com/en/ai-toolkit/ni-cli/motivation/).
+
 **Not tested live: the upload from the browser with the bucket's CORS setting switched on.** That is the first step of this app. Uploading with a signed URL worked from a script, and the page was only run against a local fake. Do the checks in step 5 before you rely on this.
 
 - The file goes from the browser to storage with a signed URL. It does not pass through the function.
