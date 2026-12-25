@@ -219,6 +219,15 @@ Refused requests are counted too, so `downloads_used` can be higher than the lim
 
 If you need folders, previews, teams or an access log, use a finished product such as Zoho WorkDrive. If a file must never be downloaded more than the limit says, not even within 60 seconds, a signed URL is the wrong tool: send the file through a function and count there.
 
+## Related examples
+
+- [catalyst-invoice-pdf-api](https://github.com/srinathpasupathi/catalyst-invoice-pdf-api): turn JSON into a stored PDF with an expiring link
+- [catalyst-api-keys](https://github.com/srinathpasupathi/catalyst-api-keys): add API keys and rate limits to an API
+- [catalyst-audit-log](https://github.com/srinathpasupathi/catalyst-audit-log): record who did what, and notice later changes
+- [catalyst-calendar-feed](https://github.com/srinathpasupathi/catalyst-calendar-feed): publish events that people subscribe to in their calendar
+
+All examples, sorted by what you want to build: [catalyst-examples](https://github.com/srinathpasupathi/catalyst-examples).
+
 ## License
 
 MIT
