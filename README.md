@@ -110,6 +110,8 @@ Git ignores the copy, because it holds your key.
 
 ### 4. Deploy
 
+The project ID is in the [General settings](https://docs.catalyst.zoho.com/en/getting-started/set-up-a-catalyst-project/general-settings/) of your project, and the org ID is part of the [console URL](https://docs.catalyst.zoho.com/en/getting-started/catalyst-organizations/).
+
 ```bash
 npm install -g zcatalyst-cli
 catalyst login
@@ -118,7 +120,7 @@ catalyst init --org YOUR_ORG_ID -p YOUR_PROJECT_ID -ni
 catalyst deploy --only functions:file_share
 ```
 
-Keep the existing `catalyst.json` if `init` asks. The deploy prints the address of the function. That is also the address of the upload page.
+Check afterwards that the content of `catalyst.json` is unchanged. The deploy prints the address of the function. That is also the address of the upload page.
 
 Now let that page write to the bucket: in the bucket, open Configurations, then [Bucket CORS](https://docs.catalyst.zoho.com/en/cloud-scale/help/stratus/stratus-config/bucket-cors/), and add the address of your function (`https://` and the domain, no path) with the method `PUT`.
 
